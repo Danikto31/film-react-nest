@@ -7,22 +7,23 @@ import {
   IsInt,
   IsNotEmpty,
   IsNumber,
+  IsOptional,
   IsString,
+  IsUUID,
   Min,
   ValidateNested,
 } from 'class-validator';
 
 export class TicketDto {
-  @IsString()
-  @IsNotEmpty()
+  @IsUUID()
   readonly film: string;
 
-  @IsString()
-  @IsNotEmpty()
+  @IsUUID()
   readonly session: string;
 
+  @IsOptional()
   @IsDateString()
-  readonly daytime: string;
+  readonly daytime?: string;
 
   @IsInt()
   @Min(1)
@@ -32,9 +33,10 @@ export class TicketDto {
   @Min(1)
   readonly seat: number;
 
+  @IsOptional()
   @IsNumber()
   @Min(0)
-  readonly price: number;
+  readonly price?: number;
 }
 
 export class CreateOrderDto {
@@ -53,5 +55,6 @@ export class CreateOrderDto {
 }
 
 export class OrderedTicketDto extends TicketDto {
+  @IsUUID()
   readonly id: string;
 }

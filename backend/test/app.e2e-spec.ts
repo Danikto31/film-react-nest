@@ -18,7 +18,7 @@ describe('Film API (e2e)', () => {
     takeSeats: jest.fn(),
   };
   const session = {
-    id: 'session-1',
+    id: 'f2e429b0-685d-41f8-a8cd-1d8cb63b99ce',
     daytime: '2024-06-28T10:00:53+03:00',
     hall: '0',
     rows: 5,
@@ -27,7 +27,7 @@ describe('Film API (e2e)', () => {
     taken: [],
   };
   const ticket = {
-    film: 'film-1',
+    film: '0e33c7f6-27a7-4aa0-8e61-65d7e5effecf',
     session: session.id,
     daytime: session.daytime,
     row: 1,
@@ -95,11 +95,29 @@ describe('Film API (e2e)', () => {
     });
   });
 
+  it('POST /order без daytime и price', async () => {
+    const { film, session: sessionId, row, seat } = ticket;
+    const { body } = await request(app.getHttpServer())
+      .post('/api/afisha/order')
+      .send({ ...contacts, tickets: [{ film, session: sessionId, row, seat }] })
+      .expect(200);
+
+    expect(body.items).toEqual([{ ...ticket, id: expect.any(String) }]);
+  });
+
   it.each([
     ['без билетов', contacts],
     ['с пустым списком билетов', { ...contacts, tickets: [] }],
     ['с билетом null', { ...contacts, tickets: [null] }],
     ['с нулевым рядом', { ...contacts, tickets: [{ ...ticket, row: 0 }] }],
+    [
+      'с film не UUID',
+      { ...contacts, tickets: [{ ...ticket, film: 'film-1' }] },
+    ],
+    [
+      'с session не UUID',
+      { ...contacts, tickets: [{ ...ticket, session: 'session-1' }] },
+    ],
     ['с неверным email', { ...contacts, email: 'test', tickets: [ticket] }],
   ])('POST /order %s отклоняется', async (_, order) => {
     await request(app.getHttpServer())

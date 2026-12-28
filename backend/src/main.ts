@@ -1,11 +1,13 @@
 import { NestFactory } from '@nestjs/core';
+import { AppConfig, CONFIG } from './app.config.provider';
 import { AppModule } from './app.module';
-import 'dotenv/config'
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix("api/afisha");
+  const config = app.get<AppConfig>(CONFIG);
+  app.setGlobalPrefix('api/afisha');
   app.enableCors();
-  await app.listen(3000);
+  app.enableShutdownHooks();
+  await app.listen(config.port);
 }
 bootstrap();
